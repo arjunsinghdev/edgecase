@@ -9,9 +9,11 @@ const CHROME = [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
 ].find((path) => path && existsSync(path));
 
+// "pretend" maps web addresses to answers, such as { 'https://example.com': async (path) => ({ type, body }) }.
+// Apart from those and this computer, the browser cannot reach anything, so that tests never touch the internet.
 export async function openBrowser() {
   const profile = mkdtempSync(join(tmpdir(), 'edgecase-'));
-  const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-sandbox', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  const chrome = spawn(CHROME, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-sandbox', '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const address = await new Promise((resolve, reject) => {
     let text = '';
     chrome.stderr.on('data', (part) => {
@@ -42,7 +44,7 @@ export async function openBrowser() {
 
   return {
     // A new tab that shares nothing with the others, like another person's phone.
-    async newPhone({ width = 360, height = 740, scale = 2, languages } = {}) {
+    async newPhone({ width = 360, height = 740, scale = 2, languages, pretend = {} } = {}) {
       const { browserContextId } = await send('Target.createBrowserContext');
       const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
       const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
@@ -52,10 +54,15 @@ export async function openBrowser() {
       listeners.add((from, method, params) => {
         if (from !== sessionId) return;
         if (method === 'Network.requestWillBeSent') requests.push(params.request.url);
+        if (method === 'Fetch.requestPaused') {
+          const { origin, pathname } = new URL(params.request.url);
+          pretend[origin](pathname).then(({ type, body }) => ask('Fetch.fulfillRequest', { requestId: params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: type }], body: Buffer.from(body).toString('base64') }));
+        }
         if (method === 'Runtime.exceptionThrown') problems.push(params.exceptionDetails.exception?.description ?? params.exceptionDetails.text);
         if (method === 'Log.entryAdded' && params.entry.level === 'error') problems.push(`${params.entry.text} ${params.entry.url ?? ''}`);
       });
       await Promise.all([ask('Page.enable'), ask('Runtime.enable'), ask('Log.enable'), ask('Network.enable')]);
+      if (Object.keys(pretend).length) await ask('Fetch.enable', { patterns: Object.keys(pretend).map((origin) => ({ urlPattern: `${origin}/*` })) });
       await ask('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: true });
       if (languages) await ask('Emulation.setUserAgentOverride', { userAgent: 'test', acceptLanguage: languages });
 

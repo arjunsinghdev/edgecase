@@ -1,4 +1,5 @@
 import { puzzles } from '../puzzles/index.js';
+import { countEvent, countVisit } from './count.js';
 import { changedLines, highlight } from './highlight.js';
 import { call, read, show } from './judge.js';
 import { run } from './runner.js';
@@ -191,12 +192,21 @@ get('form').addEventListener('submit', async (event) => {
   const record = all[p.id] ?? { tries: [] };
   if (!over(record)) {
     record.tries.push({ args, ...outcome });
-    save({ ...all, [p.id]: record });
+    keep(p, record, all);
   }
   if (p !== puzzle) return;
   await drawPlay(p);
   if (over(record)) finish(); else inputs.at(0).select();
 });
+
+// Saves a record, and counts it when it is the end of that puzzle.
+function keep(p, record, others) {
+  const all = { ...others, [p.id]: record };
+  save(all);
+  if (!over(record)) return;
+  countEvent(`${p.id}-${broke(record) ? 'broke' : 'survived'}`);
+  if (puzzles.every((one) => over(all[one.id]))) countEvent('finished');
+}
 
 function finish() {
   const card = get('result');
@@ -208,14 +218,16 @@ function finish() {
 
 get('give-up').addEventListener('click', async () => {
   if (busy) return;
+  const p = puzzle;
   const all = load();
-  save({ ...all, [puzzle.id]: { ...(all[puzzle.id] ?? { tries: [] }), shown: true } });
-  await drawPlay(puzzle);
-  finish();
+  keep(p, { ...(all[p.id] ?? { tries: [] }), shown: true }, all);
+  await drawPlay(p);
+  if (p === puzzle) finish();
 });
 
 get('share').addEventListener('click', async () => {
   const text = shareText(load(), puzzles, ADDRESS);
+  countEvent('shared');
   try {
     if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ text });
     else {
@@ -239,3 +251,4 @@ get('again').addEventListener('click', ({ target }) => {
 addEventListener('hashchange', route);
 addEventListener('storage', () => { if (puzzle) drawPlay(puzzle); else openScore(); });
 route();
+countVisit();
