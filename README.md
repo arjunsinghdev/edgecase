@@ -2,7 +2,9 @@
 
 **Ten functions from famous npm packages. Each one shipped with a real bug. Read the code, then type an input that makes it answer wrong.**
 
-![The first puzzle: the code of isJWT on the left, a box to type an input on the right](preview.png)
+**[Play it: arjunsinghdev.github.io/edgecase](https://arjunsinghdev.github.io/edgecase/)**
+
+[![The first puzzle: the code of isJWT on the left, a box to type an input on the right](preview.png)](https://arjunsinghdev.github.io/edgecase/)
 
 - You see the code as it was published, and what it promises to do.
 - You type an input. The published version and the fixed version both run in your browser. If their answers differ, you broke it.
