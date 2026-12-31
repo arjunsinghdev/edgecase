@@ -41,14 +41,23 @@ const pieces = (line) => line.map(([kind, text]) => el('span', { className: kind
 const codeLine = (line, mark = '') => el('span', { className: `line ${mark}` }, ...pieces(line), '\n');
 
 // Before the end: the shipped code. After it: the same code with the fix drawn in.
+let drawing = 0;
 async function drawCode(p, record) {
-  const shipped = await source(p.id, 'shipped');
-  if (!over(record)) {
-    if (p === puzzle) get('code').replaceChildren(...highlight(shipped).map((line) => codeLine(line)));
+  const mine = ++drawing; // a drawing that comes late must not replace a newer one
+  let shipped;
+  let fixed;
+  try {
+    [shipped, fixed] = await Promise.all([source(p.id, 'shipped'), over(record) && source(p.id, 'fixed')]);
+  } catch {
+    const again = el('button', { type: 'button', className: 'plain', onclick: () => openPuzzle(p) }, 'Try again');
+    if (mine === drawing) get('code').replaceChildren(el('span', { className: 'line' }, 'The code could not be loaded. ', again));
     return;
   }
-  const fixed = await source(p.id, 'fixed');
-  if (p !== puzzle) return;
+  if (mine !== drawing) return;
+  if (!fixed) {
+    get('code').replaceChildren(...highlight(shipped).map((line) => codeLine(line)));
+    return;
+  }
   // Both versions are coloured whole, so that a pattern or comment over several lines stays right.
   const before = highlight(shipped);
   const after = highlight(fixed);
@@ -68,8 +77,9 @@ function drawRight(p, record) {
   get('right').replaceChildren(...held, ...p.works.map((args, i) => row(args, examples[i]?.got)));
 }
 
-const history = ({ since, fixed, versions }) => `${since ? `The bug was in the code from ${since} to ${fixed}.` : `The bug was fixed in ${fixed}.`} ${
-  versions.fixed ? `Version ${versions.shipped} has it, and version ${versions.fixed} does not.` : `The fix was not in a published version yet on 1 January 2027: ${versions.shipped} still has the bug.`}`;
+const history = ({ since, fixed, versions }) => (versions.fixed
+  ? `The bug was in the published package from ${since} (version ${versions.first}) until ${fixed} (fixed in ${versions.fixed}).`
+  : `The bug came in ${since}, with version ${versions.first}. It was fixed on GitHub in ${fixed}, but on 1 January 2027 no published version had the fix.`);
 
 async function drawResult(p, all) {
   const record = all[p.id];
@@ -91,6 +101,7 @@ async function drawResult(p, all) {
     el('a', { className: 'main', href: next ? `#${next.id}` : '#score' }, next ? 'Next function' : 'See my score'),
     el('p', { className: 'small' }, el('a', { href: `${ISSUES}?title=${encodeURIComponent(`${p.name}: something is wrong`)}` }, 'Is something here wrong? Tell me')),
   );
+  get('result').hidden = false;
 }
 
 async function drawPlay(p) {
@@ -99,12 +110,12 @@ async function drawPlay(p) {
   const done = over(record);
   const left = TRIES - record.tries.length;
   get('form').hidden = done;
+  if (!done) get('result').hidden = true;
   drawRight(p, record);
   get('intro').hidden = puzzles.some((other) => over(all[other.id]));
-  const hints = done ? [] : p.hints.slice(0, record.tries.length >= 5 ? 2 : record.tries.length >= 3 ? 1 : 0);
+  const hints = done ? [] : p.hints.slice(0, Math.floor(record.tries.length / 2)); // after the second and the fourth try
   get('hints').replaceChildren(...hints.map((hint) => el('p', {}, el('b', {}, 'Hint: '), hint)));
   get('message').textContent = record.tries.length ? `It held: the fixed version gives the same answer. ${left} ${left === 1 ? 'try' : 'tries'} left.` : `You have ${TRIES} tries.`;
-  get('result').hidden = !done;
   drawProgress();
   await Promise.all([drawCode(p, record), done && drawResult(p, all)]);
 }
@@ -123,6 +134,9 @@ async function openPuzzle(p) {
   }))));
   for (const input of get('fields').querySelectorAll('input')) input.setAttribute('autocorrect', 'off');
   examples = [];
+  get('result').hidden = true;
+  get('result').replaceChildren();
+  get('code').replaceChildren(el('span', { className: 'line' }, 'Loading\u2026'));
   await drawPlay(p);
   const answers = await Promise.all(p.works.map((args) => run(p.id, args)));
   if (p !== puzzle) return;
@@ -144,7 +158,7 @@ function openScore() {
 }
 
 function route(event) {
-  const name = decodeURIComponent(location.hash.slice(1));
+  const name = location.hash.slice(1);
   const all = load();
   const wanted = puzzles.find((p) => p.id === name) ?? puzzles.find((p) => !over(all[p.id]));
   const toScore = name === 'score' || !wanted;
@@ -172,7 +186,7 @@ get('form').addEventListener('submit', async (event) => {
   busy = true;
   const outcome = await run(p.id, args);
   busy = false;
-  if (!outcome) return p === puzzle && say('That ran for too long, so it was stopped. It did not count.');
+  if (!outcome) return p === puzzle && say('No answer: it ran for too long, or the connection is gone. It did not count.');
   const all = load(); // read again: another tab may have played in the meantime
   const record = all[p.id] ?? { tries: [] };
   if (!over(record)) {

@@ -99,6 +99,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .main { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: .5rem 1.5rem; border: 2px solid var(--black); border-radius: 6px; background: var(--yellow); color: var(--black); font-weight: 700; text-decoration: none; }
 .main:hover { background: #ffd83d; }
 .main:active { transform: translateY(1px); }
+.line .plain { min-height: 0; text-indent: 0; }
 .plain { justify-self: start; min-height: 2.75rem; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: .2em; color: var(--soft); }
 .mine { margin-left: auto; }
 #hints:empty { display: none; }

@@ -7,10 +7,16 @@ export function answer(work, args) {
 export function compare(shipped, fixed, args) {
   const got = answer(shipped, args);
   const right = answer(fixed, args);
-  return { got: short(got), right: short(right), broke: got !== right };
+  let same = 0; // how far the two are alike
+  if (got !== right) while (got[same] === right[same]) same += 1;
+  return { got: part(got, same), right: part(right, same), broke: got !== right };
 }
 
-const short = (text) => (text.length > 200 ? `${text.slice(0, 200)}\u2026` : text);
+// Cuts a very long answer, but never the place where the two answers start to differ.
+function part(text, at) {
+  const from = at > 150 ? at - 50 : 0;
+  return `${from ? '\u2026' : ''}${text.slice(from, from + 200)}${text.length > from + 200 ? '\u2026' : ''}`;
+}
 
 // Writes a value the way it would look in code. Unlike JSON it keeps undefined, NaN and -0 apart from the rest.
 export function show(value) {
@@ -21,7 +27,7 @@ export function show(value) {
   return String(value);
 }
 
-export const call = (puzzle, args) => `${puzzle.name}(${args.filter((a, i) => a !== '' || i === 0).map(show).join(', ')})`;
+export const call = (puzzle, args) => `${puzzle.name}(${args.map(show).join(', ')})`;
 
 // Turns what is in the boxes into arguments, or says what is wrong with it.
 export function read(puzzle, texts) {

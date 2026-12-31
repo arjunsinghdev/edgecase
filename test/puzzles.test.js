@@ -37,6 +37,13 @@ test('values are written as code, and close ones stay apart', () => {
   assert.equal(show({ a: [1, -0, NaN], b: undefined, c: "it's\n" }), "{ a: [1, -0, NaN], b: undefined, c: 'it\\'s\\n' }");
 });
 
+test('a long answer is cut, but never where the two answers differ', () => {
+  const long = (end) => () => 'x'.repeat(5000) + end;
+  const { got, right, broke: hit } = compare(long('1'), long('2'), []);
+  assert.ok(hit && got !== right && got.length < 250);
+  assert.equal(compare(long('1'), long('1'), []).got.length, 201);
+});
+
 test('numbers can be typed the way people write them', () => {
   const p = { fields: [{ kind: 'number' }] };
   for (const text of ['1,000,000', '1e6', '1 000 000', '1_000_000']) assert.deepEqual(read(p, [text]), { args: [1000000] });
