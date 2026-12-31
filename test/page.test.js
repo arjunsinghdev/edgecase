@@ -96,6 +96,35 @@ test('every puzzle can be won on the page, and the score can be shared', async (
   assert.deepEqual(me.problems, []);
 });
 
+// The real address, answered by our own little server. Nothing here reaches the internet or the real counter.
+const LIVE = 'https://arjunsinghdev.github.io';
+const COUNTER = 'https://arjunsingh.goatcounter.com';
+const live = {
+  [LIVE]: async (path) => {
+    const answer = await fetch(home + path.replace('/edgecase/', ''));
+    return { type: answer.headers.get('content-type'), body: Buffer.from(await answer.arrayBuffer()) };
+  },
+  [COUNTER]: async () => ({ type: 'image/gif', body: Buffer.from('R0lGODlhAQABAAAAACwAAAAAAQABAAA=', 'base64') }),
+};
+
+test('counts visits and finished puzzles on the real address, and never what people type', async () => {
+  const me = await browser.newPhone({ pretend: live });
+  const use = (code) => me.run(TOOLS + code);
+  const counted = () => me.requests.filter((url) => url.startsWith(COUNTER)).map((url) => Object.fromEntries(new URL(url).searchParams)).map(({ p, e, rnd, t, r, ...rest }) => {
+    assert.deepEqual(rest, {}, 'sends nothing else');
+    return e ? p : `visit ${p}`;
+  });
+  await me.open(`${LIVE}/edgecase/`);
+  await use(`await play('my secret')`);
+  assert.deepEqual(counted(), ['visit /edgecase/']); // a try is not counted, only the end of a puzzle
+  await use(`await play('abc.def')`);
+  for (const p of puzzles.slice(1)) await use(`await go(${JSON.stringify(p.id)}, ${JSON.stringify(`Break ${p.name} `)}); get('give-up').click(); await until(() => !get('result').hidden)`);
+  await use(`location.hash = 'score'; await until(() => !get('score').hidden); navigator.clipboard.writeText = async () => {}; get('share').click(); await until(() => text('shared'))`);
+  assert.deepEqual(counted(), ['visit /edgecase/', 'edgecase-jwt-broke', ...puzzles.slice(1).map((p) => `edgecase-${p.id}-survived`), 'edgecase-finished', 'edgecase-shared']);
+  assert.ok(!me.requests.some((url) => /secret|abc\.def/.test(decodeURIComponent(url))));
+  assert.deepEqual(me.problems, []); // the page's own rules allow the counter
+});
+
 test('what people type is only ever text', async () => {
   const me = await visitor('#unescape');
   assert.equal(await me.use(`await play('<img src=x onerror=alert(1)>&amp;lt;'); return document.querySelectorAll('main img').length`), 0);

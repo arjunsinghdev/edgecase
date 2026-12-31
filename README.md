@@ -8,7 +8,7 @@
 - You type an input. The published version and the fixed version both run in your browser. If their answers differ, you broke it.
 - You have six tries, with a hint after the second and the fourth. Then you see the real fix and how long the bug was there. The oldest one was there for thirteen years.
 
-No account and nothing to install. What you type never leaves your browser.
+No account and nothing to install. What you type never leaves your browser. The page counts visits, the site you came from, and which puzzles were broken or survived. It uses [GoatCounter](https://www.goatcounter.com) for that, without cookies. See `src/count.js`; if you host your own copy, it counts nothing.
 
 ## Why
 

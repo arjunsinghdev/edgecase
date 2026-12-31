@@ -15,7 +15,7 @@ export const puzzles = [
     id: 'jwt', name: 'isJWT', library: 'validator', downloads: 28.6,
     versions: { before: '10.8.0', first: '10.9.0', shipped: '13.9.0', fixed: '13.11.0' },
     job: 'Says whether a text has the shape of a JWT, a kind of login token.',
-    promises: ['A JWT always has three parts with two dots between them: header.payload.signature', 'A part may be empty, but its dot stays', 'The parts use only letters, digits, -\u00A0and\u00A0_'],
+    promises: ['A JWT always has three parts with two dots between them: header.payload.signature', 'A part may be empty, but its dot stays', 'The parts use only letters, digits, _ and -'],
     fields: [{ label: 'Text to check', kind: 'text' }],
     works: [['abc.def.ghi'], ['abc.def.'], ['abc'], ['a.b.c.d'], ['a b.c.d']],
     breaks: [['abc.def'], ['.']],
