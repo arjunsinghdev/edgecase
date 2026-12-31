@@ -1,0 +1,11 @@
+{
+  "name": "edgecase",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node tools/serve.js",
+    "test": "node --test"
+  }
+}

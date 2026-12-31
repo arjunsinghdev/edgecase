@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Edgecase: break 10 real npm functions</title>
+  <meta name="description" content="Ten real bugs from npm packages. Read the code, type an input, and make it give a wrong answer.">
+  <meta property="og:title" content="Edgecase: break 10 real npm functions">
+  <meta property="og:description" content="Ten real bugs from npm packages. Read the code, type an input, and make it give a wrong answer.">
+  <meta property="og:image" content="https://arjunsinghdev.github.io/edgecase/preview.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#ffcc00">
+  <!-- The page can only talk to its own address -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/app.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="#"><span class="mark broke" aria-hidden="true"></span>Edgecase</a>
+    <nav aria-label="The ten functions"><ol id="progress"></ol></nav>
+  </header>
+
+  <main id="puzzle" hidden>
+    <p id="intro">Ten functions from famous npm packages. Each one shipped with a real bug. Read the code, then type an input that makes it answer wrong.</p>
+    <section class="about">
+      <p id="place" class="small"></p>
+      <h1 id="name" tabindex="-1"></h1>
+      <p id="job" class="job"></p>
+      <h2>What it promises</h2>
+      <ul id="promises"></ul>
+    </section>
+
+    <section class="code" aria-label="The code">
+      <p id="code-title" class="small"></p>
+      <pre><code id="code"></code></pre>
+      <p id="code-note" class="small"></p>
+    </section>
+
+    <section class="play">
+      <form id="form" autocomplete="off" novalidate>
+        <h2>Find an input it gets wrong</h2>
+        <div id="fields"></div>
+        <button class="main">Run it</button>
+        <div class="row"><p id="message" role="status"></p><button id="give-up" type="button" class="plain">Give up and show me</button></div>
+      </form>
+      <div id="hints" aria-live="polite"></div>
+      <div id="result" tabindex="-1" hidden></div>
+      <h2>These don’t break it</h2>
+      <ul id="right"></ul>
+    </section>
+  </main>
+
+  <main id="score" hidden>
+    <h1 id="score-title" tabindex="-1"></h1>
+    <p id="score-text" class="job"></p>
+    <p><button id="share" type="button" class="main">Share my score</button> <span id="shared" role="status"></span></p>
+    <ul id="list"></ul>
+    <h2>Know another one?</h2>
+    <p>If you ever fixed a bug like these, you can add it as a puzzle. It takes two short files. <a href="https://github.com/arjunsinghdev/edgecase#add-a-puzzle">See how</a></p>
+    <p><button id="again" type="button" class="plain">Clear my answers and start again</button></p>
+  </main>
+
+  <footer>
+    <p>Every function here was published in a real npm package, and its bug has since been fixed on GitHub. The two versions run in your browser, and nothing you type leaves it. <a href="https://github.com/arjunsinghdev/edgecase">Source and licences</a></p>
+  </footer>
+  <noscript><p>This game runs code in your browser, so it needs JavaScript.</p></noscript>
+</body>
+</html>
