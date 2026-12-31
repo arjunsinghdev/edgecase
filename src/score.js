@@ -6,11 +6,18 @@ const KEY = 'edgecase';
 // Leaves out anything that does not look like a record, so that damaged data cannot stop the game.
 const sound = (record) => Array.isArray(record?.tries) && record.tries.every((one) => Array.isArray(one?.args) && typeof one.got === 'string' && typeof one.right === 'string');
 
-export function load(store = localStorage) {
-  try { return Object.fromEntries(Object.entries(JSON.parse(store.getItem(KEY)) ?? {}).filter(([, record]) => sound(record))); } catch { return {}; }
+// Some browsers do not let a page save anything. Then the game remembers until the page is closed.
+let memory = null;
+
+export function load() {
+  if (memory) return memory;
+  try { return Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem(KEY)) ?? {}).filter(([, record]) => sound(record))); } catch { return {}; }
 }
-export function save(all, store = localStorage) {
-  try { store.setItem(KEY, JSON.stringify(all)); } catch { /* private window: the game still works, it just forgets */ }
+export function save(all) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(all));
+    memory = null;
+  } catch { memory = all; }
 }
 
 // One puzzle's record: { tries: [{ args, got, right, broke }], shown: true if the player asked for the answer }

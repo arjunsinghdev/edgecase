@@ -6,7 +6,7 @@
 
 - You see the code as it was published, and what it promises to do.
 - You type an input. The published version and the fixed version both run in your browser. If their answers differ, you broke it.
-- You have six tries, with a hint after the third and the fifth. Then you see the real fix and how long the bug was there. The oldest one lived for twelve years.
+- You have six tries, with a hint after the second and the fourth. Then you see the real fix and how long the bug was there. The oldest one was there for thirteen years.
 
 No account and nothing to install. What you type never leaves your browser.
 
@@ -16,24 +16,24 @@ AI tools now write a lot of code, and someone has to notice when it is wrong. In
 
 ## The bugs
 
-| Function | Package | In the code from | Fixed |
+| Function | Package | Published with the bug from | Until |
 |---|---|---|---|
-| `isJWT` | validator | May 2020 | June 2023 |
-| `isDayOfYear` | validator | February 2016 | June 2026, not in a published version yet |
-| `slugify` | @sindresorhus/slugify | January 2023 | August 2026 |
-| `isLocale` | validator | February 2020 | April 2021 |
+| `isJWT` | validator | November 2018 | August 2023 |
+| `isDayOfYear` | validator | July 2015 | still: fixed on GitHub in June 2026 |
+| `slugify` | @sindresorhus/slugify | May 2023 | September 2026 |
+| `isLocale` | validator | March 2020 | April 2021 |
 | `prettyBytes` | pretty-bytes | February 2014 | August 2026 |
-| `unescape` | validator | February 2016 | October 2021 |
-| `getLogin` | url-parse | January 2015 | January 2022 |
-| `ms` | ms | November 2017 | December 2018 |
-| `sequence` | brace-expansion | November 2014 | November 2026 |
-| `parseValue` | yargs-parser | not known | December 2026, not in a published version yet |
+| `unescape` | validator | February 2016 | November 2021 |
+| `getLogin` | url-parse | November 2014 | February 2022 |
+| `ms` | ms | November 2017 | June 2019 |
+| `sequence` | brace-expansion | October 2013 | November 2026 |
+| `parseValue` | yargs-parser | August 2020 | still: fixed on GitHub in December 2026 |
 
-These are good packages, and their authors fixed the bugs in the open. That is the only reason this game can exist. "Not published yet" was checked on 1 January 2027.
+These are good packages, and their authors fixed the bugs in the open. That is the only reason this game can exist. "Still" was checked on 1 January 2027.
 
 ## Is it really the real code?
 
-Most of the functions are shortened to the part with the bug. To be sure that nothing else changed, `tools/real.js` installs the published versions and gives thousands of made-up inputs to both. Any difference is an error, and it runs on every change.
+The functions are shortened to the part with the bug. To be sure that nothing else changed, `tools/real.js` installs the published versions and gives thousands of made-up inputs to both. It also runs the first version that had the bug, and compares the months in the table with npm. Any difference is an error, and this runs on every change.
 
 ## Add a puzzle
 

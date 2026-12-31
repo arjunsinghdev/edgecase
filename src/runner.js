@@ -1,22 +1,33 @@
-// Asks the worker, and gives up on it after a while.
-let worker;
-let last = 0;
-const waiting = new Map();
+// Asks the worker one question at a time, and stops it when it takes too long. The next question gets a new worker.
+let worker = null;
+let line = Promise.resolve();
 
-function start() {
-  worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-  worker.onmessage = ({ data }) => waiting.get(data.id)?.(data);
-  worker.onerror = () => { for (const done of waiting.values()) done(null); };
+// Answers { got, right, broke }, or null when the code ran for too long or could not be loaded.
+// The time to download the code does not count towards the limit, which is in milliseconds.
+export function run(puzzle, args, limit = 3000) {
+  line = line.then(() => ask(puzzle, args, limit));
+  return line;
 }
 
-// Answers { got, right, broke }, or null when the code could not be run.
-export function run(puzzle, args, limit = 5000) {
-  if (!worker) start();
-  const id = ++last;
+function ask(puzzle, args, limit) {
+  worker ??= new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
   return new Promise((resolve) => {
-    const done = (result) => { clearTimeout(timer); waiting.delete(id); resolve(result); };
-    const timer = setTimeout(() => { worker.terminate(); worker = null; done(null); }, limit);
-    waiting.set(id, done);
-    worker.postMessage({ id, puzzle, args });
+    let timer;
+    const finish = (result) => {
+      clearTimeout(timer);
+      if (!result) {
+        worker.terminate();
+        worker = null;
+      }
+      resolve(result);
+    };
+    const wait = (time) => {
+      clearTimeout(timer);
+      timer = setTimeout(finish, time, null);
+    };
+    worker.onmessage = ({ data }) => (data === 'loaded' ? wait(limit) : finish(data));
+    worker.onerror = () => finish(null);
+    wait(30_000);
+    worker.postMessage({ puzzle, args });
   });
 }
