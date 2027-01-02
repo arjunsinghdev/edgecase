@@ -47,6 +47,7 @@ test('a long answer is cut, but never where the two answers differ', () => {
 test('numbers can be typed the way people write them', () => {
   const p = { fields: [{ kind: 'number' }] };
   for (const text of ['1,000,000', '1e6', '1 000 000', '1_000_000']) assert.deepEqual(read(p, [text]), { args: [1000000] });
+  assert.deepEqual(read(p, ['-0']), { args: [0] }, 'it is saved as 0, so it has to count as the same try');
   assert.match(read(p, ['ten']).problem, /number/);
   assert.match(read(p, ['Infinity']).problem, /number/);
 });
