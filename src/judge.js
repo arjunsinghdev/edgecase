@@ -37,7 +37,7 @@ export function read(puzzle, texts) {
       const text = texts[i].trim().replace(/[_,\s]/g, '');
       const number = Number(text);
       if (text === '' || !Number.isFinite(number)) return { problem: 'Type a number, such as 1337 or 1e6.' };
-      args.push(number);
+      args.push(number + 0); // -0 becomes 0, as it does when it is saved
     } else args.push(texts[i]);
   }
   if (args.every((a) => a === '')) return { problem: 'Type something first.' };
